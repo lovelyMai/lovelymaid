@@ -33,7 +33,7 @@ export type FormItem = {
 interface Props {
   /** 表单项默认宽 */
   itemWidth?: string
-  /** 标单项默认高 */
+  /** 表单项默认高 */
   itemHeight?: string
 }
 const props = defineProps<Props>()
