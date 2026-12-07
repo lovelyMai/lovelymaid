@@ -1,3 +1,1 @@
-import TextArea from './modules/TextArea.vue'
-
-export default TextArea
+export { default } from './modules/TextArea.vue'

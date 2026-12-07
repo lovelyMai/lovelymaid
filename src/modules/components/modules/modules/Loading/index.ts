@@ -1,3 +1,1 @@
-import Loading from '../modules/Loading.vue'
-
-export default Loading
+export { default } from '../modules/Loading.vue'

@@ -1,3 +1,1 @@
-import Button from './modules/Button'
-
-export default Button
+export { default } from './modules/Button'

@@ -1,3 +1,1 @@
-import Loading from './modules/Loading'
-
-export default Loading
+export { default } from './modules/Loading'

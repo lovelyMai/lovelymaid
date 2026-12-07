@@ -1,3 +1,1 @@
-import Card from '../modules/Card.vue'
-
-export default Card
+export { default } from '../modules/Card.vue'

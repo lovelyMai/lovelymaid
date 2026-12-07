@@ -1,3 +1,1 @@
-import Input from './modules/Input.vue'
-
-export default Input
+export { default } from './modules/Input.vue'

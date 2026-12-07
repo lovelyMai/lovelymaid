@@ -1,3 +1,1 @@
-import ContentBar from './modules/ContentBar.vue'
-
-export default ContentBar
+export { default } from './modules/ContentBar.vue'

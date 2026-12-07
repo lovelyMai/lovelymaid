@@ -1,3 +1,1 @@
-import CheckBox from './modules/CheckBox.vue'
-
-export default CheckBox
+export { default } from './modules/CheckBox.vue'

@@ -1,3 +1,1 @@
-import Button from './modules/Button/index.vue'
-
-export default Button
+export { default } from './modules/Button/index.vue'
