@@ -105,7 +105,7 @@ const inputValue = ref<string>('')
 
 <template>
   <SideBar class="SideBar" v-model:open="sidebarIsOpen" :loading="true">
-    <template #title>侧边栏</template>
+    <template #header>侧边栏</template>
   </SideBar>
   <Card class="Card">
     <FoldList

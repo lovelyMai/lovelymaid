@@ -28,10 +28,13 @@ createApp(App).mount('#app')
 
 ```vue
 <script setup>
+import { ref } from 'vue'
 import { SideBar } from 'lovelymaid'
+
+const isOpen = ref(true)
 </script>
 
 <template>
-  <SideBar :visible="true"> 侧边栏内容 </SideBar>
+  <SideBar v-model:open="isOpen"> 侧边栏内容 </SideBar>
 </template>
 ```

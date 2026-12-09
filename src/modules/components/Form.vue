@@ -80,9 +80,9 @@ defineExpose({
         width:
           item.type === 'textarea'
             ? '100%'
-            : (item.width ?? props.itemWidth ?? (item.type === 'checkbox' || item.type === 'date'))
-              ? '200px'
-              : '150px',
+            : (item.width ??
+              props.itemWidth ??
+              (item.type === 'checkbox' || item.type === 'date' ? '200px' : '150px')),
         height: item.type === 'textarea' ? '' : (item.height ?? props.itemHeight ?? '35px'),
       }"
     >
