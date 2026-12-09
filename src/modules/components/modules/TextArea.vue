@@ -3,8 +3,8 @@ import { nextTick, onMounted, onUnmounted, reactive, ref, useSlots, watch } from
 
 import type { FileItem } from './types/file'
 import type { EnterKeyHint } from './types/input'
-import { useCssVar } from '@/modules/components/utils/css-var'
-import { watchDOM } from '@/modules/components/utils/dom'
+import { useCssVar } from '../utils/css-var'
+import { watchDOM } from '../utils/dom'
 import { readDirectoryEntries } from '@/modules/components/utils/file'
 
 import Card from './modules/Card'
@@ -45,10 +45,10 @@ const footerRef = ref<HTMLElement | null>(null)
 const slots = useSlots()
 const style = reactive({
   textarea: {
-    get paddingTop() {
-      return props.pasteFile && files.value.length > 0 ? 80 + 12 : 12
+    get top() {
+      return props.pasteFile && files.value.length > 0 ? 80 : 0
     },
-    paddingBottom: 12,
+    bottom: 0,
   },
 })
 let cleanup: (() => void) | undefined
@@ -56,7 +56,7 @@ onMounted(() => {
   if (!textareaContainerRef.value) return
   if (footerRef.value) {
     cleanup = watchDOM(footerRef.value, ({ height }) => {
-      style.textarea.paddingBottom = height + 12
+      style.textarea.bottom = height
     })
   }
   useCssVar(textareaContainerRef.value, style)
@@ -176,19 +176,25 @@ defineSlots<{
 .textareaContainer {
   position: relative;
   border-radius: 20px;
-  max-height: auto;
   font-size: 14px;
   font-weight: 00;
   line-height: 18px;
+  outline: 0px solid var(--lovelymai-color-blue-100);
+  transition: outline 0.1s ease;
+  --max-height: auto;
+}
+
+.textareaContainer:has(.textarea:focus) {
+  outline: 3px solid var(--lovelymai-color-blue-100);
 }
 
 .textarea {
   display: block;
   width: 100%;
-  max-height: inherit;
+  max-height: calc(
+    var(--max-height) - 2px - calc(var(--textarea-top) * 1px) - calc(var(--textarea-bottom) * 1px)
+  );
   padding: 12px;
-  padding-top: calc(var(--textarea-paddingTop) * 1px);
-  padding-bottom: calc(var(--textarea-paddingBottom) * 1px);
   background-color: transparent;
   border: none;
   border-radius: calc(20px - 1px);
@@ -196,8 +202,7 @@ defineSlots<{
   font-weight: inherit;
   line-height: inherit;
   caret-color: var(--lovelymai-color-blue-200);
-  outline: 0px solid transparent;
-  transition: outline 0.2s ease;
+  outline: none;
   resize: none;
   overflow-y: auto;
   scrollbar-width: thin;
@@ -207,20 +212,14 @@ defineSlots<{
   color: var(--lovelymai-color-gray-400);
 }
 
-.textarea:focus {
-  outline: 3px solid var(--lovelymai-color-blue-100);
-}
-
 .header {
   display: flex;
   gap: 10px;
-  position: absolute;
-  left: 2px;
-  top: 2px;
-  width: calc(100% - 2 * 2px);
-  height: calc(80px - 2px);
-  padding: calc(12px - 2px) calc(12px - 2px) 0 calc(12px - 2px);
-  border-radius: calc(20px - 1px - 2px) calc(20px - 1px - 2px) 0 0;
+  width: 100%;
+  height: 80px;
+  padding: 12px 12px 6px 12px;
+  border-radius: calc(20px - 1px) calc(20px - 1px) 0 0;
+  background-color: #fff;
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -231,10 +230,10 @@ defineSlots<{
 }
 
 .footer {
-  position: absolute;
-  bottom: 0;
   width: 100%;
-  padding: 0 12px 12px 12px;
+  padding: 12px;
+  border-radius: 0 0 calc(20px - 1px) calc(20px - 1px);
+  background-color: #fff;
   pointer-events: none;
 }
 </style>

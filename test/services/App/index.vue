@@ -133,7 +133,7 @@ const inputValue = ref<string>('')
       v-model:value="textareaValue"
       paste-file
       v-model:files="files"
-      style="max-height: 150px"
+      style="--max-height: 300px"
     >
       <div style="height: 50px">111</div>
     </TextArea>
