@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 
-import type { Item } from './types/item'
 import {
   createActivationManager,
   type ActivationManager,
@@ -18,6 +17,10 @@ export type ColumnConfig = {
   prop: string
   width?: string
 }
+type Row = {
+  id: string | number
+  [key: string]: string | number
+}
 export type SortConfig = {
   /** 列 id */
   id: string | number
@@ -28,7 +31,7 @@ interface Props {
   /** 列 */
   columns: ColumnConfig[]
   /** 行 */
-  rows: Item[]
+  rows: Row[]
   /** 弹窗 z-index */
   zIndex?: number
   /** 加载状态 */
@@ -42,19 +45,11 @@ const activeIds = defineModel<Set<string | number>>('active-ids', { default: () 
 
 // 表头排序
 const onHeaderClick = (column: ColumnConfig) => {
-  const valid = props.rows.every(
-    (row) => typeof row[column.prop] === 'string' || typeof row[column.prop] === 'number',
-  )
-  if (!valid) return
   sort.value = { id: column.id, order: sort.value?.order === 'asc' ? 'desc' : 'asc' }
 }
-const sortedRows = computed<Item[]>(() => {
+const sortedRows = computed<Row[]>(() => {
   if (!sort.value) return props.rows
   const sortProp = props.columns.find((column) => column.id === sort.value!.id)!.prop
-  const valid = props.rows.every(
-    (row) => typeof row[sortProp] === 'string' || typeof row[sortProp] === 'number',
-  )
-  if (!valid) return props.rows
   return [...props.rows].sort((a, b) => {
     if (sort.value!.order === 'asc') {
       return String(a[sortProp]).localeCompare(String(b[sortProp]), undefined, { numeric: true })
@@ -98,7 +93,7 @@ onUnmounted(() => {
 
 // 暴露插槽
 defineSlots<{
-  default: (props: { row: Item; column: ColumnConfig }) => void
+  default: (props: { row: Row; column: ColumnConfig }) => void
 }>()
 </script>
 
@@ -152,6 +147,7 @@ defineSlots<{
           :class="$style.cell"
           v-for="column in props.columns"
           :key="column.id"
+          :title="String(row[column.prop])"
           :style="{
             width: column.width ?? '200px',
             color: activationManager?.activeIndexes.has(index)

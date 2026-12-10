@@ -1,14 +1,12 @@
 import { reactive, ref, watch, type Ref } from 'vue'
 
-import type { Item } from '@/modules/components/types/item'
-
 export type ActivationManager = {
   activeIndexes: Set<number>
   cleanup: () => void
 }
 
 export const createActivationManager = (
-  items: Ref<Item[]>,
+  items: Ref<{ id: string | number }[]>,
   activeIds: Ref<Set<string | number>>,
   parentEl: HTMLElement,
 ): ActivationManager => {
