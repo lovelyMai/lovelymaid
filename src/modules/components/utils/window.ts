@@ -130,8 +130,7 @@ export const createWindowManager = (
     document.removeEventListener('click', onDocClick, true)
   }
   const onDocClick = (e: PointerEvent) => {
-    if (!windowRef.value) return
-    if (windowRef.value.contains(e.target as HTMLElement)) return
+    if (windowRef.value?.contains(e.target as HTMLElement)) return
     e.stopPropagation()
     e.preventDefault()
     close()
