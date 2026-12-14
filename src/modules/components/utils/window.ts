@@ -95,7 +95,10 @@ export const createWindowManager = (
     lastEvent = e
     visible.value = true
     await nextTick()
-    if (!windowRef.value) return
+    if (!windowRef.value) {
+      visible.value = false
+      return
+    }
     calcPos(e)
     scrollParents.forEach((p) => p.removeEventListener('scroll', onScroll))
     scrollParents = getScrollableParents(triggerEl)

@@ -209,7 +209,7 @@ defineSlots<{
     <div :class="[$style.icon, $style.clear]">
       <span
         class="lovelymai lovely-clear"
-        v-show="!props.disabled && selectedValue.length > 0"
+        v-show="!props.disabled && showValue.length > 0"
         @pointerup.stop="() => clear()"
       ></span>
     </div>

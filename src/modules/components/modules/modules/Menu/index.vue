@@ -115,7 +115,8 @@ defineSlots<{
       <ul
         :class="$style.menu"
         ref="menuRef"
-        v-if="props.visible && props.options.length > 0"
+        v-if="props.visible"
+        v-show="props.options.length > 0"
         :style="{
           left: `${props.position[0]}px`,
           top: `${props.position[1]}px`,
