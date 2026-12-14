@@ -39,7 +39,7 @@ const selectedValue = defineModel<string[]>('value', { required: true })
 const warning = defineModel<boolean>('warning', { default: false })
 
 // 输入框展示文本：输入时显示过滤关键词，否则显示已选中项
-const keyword = ref('')
+const keyword = ref<string>('')
 const showValue = computed<string>(() =>
   menuManager.value?.visible
     ? keyword.value
@@ -200,7 +200,7 @@ defineSlots<{
       :placeholder="props.placeholder ?? '选择...'"
       :enterkeyhint="props.enterkeyhint"
       :disabled="props.disabled"
-      :readonly="props.readonly"
+      :readonly="props.readonly || !menuManager?.visible"
       @keydown.enter.prevent="enter"
       @keydown.tab.prevent="tab"
       @compositionstart="compositionstart"
