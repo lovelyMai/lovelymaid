@@ -7,7 +7,7 @@ import { watchDOM } from '@/modules/components/utils/dom'
 
 import Card from './modules/Card'
 
-type MenuItem = Item & {
+export type MenuItem = Item & {
   /** 是否禁用 */
   disabled?: boolean
 }
