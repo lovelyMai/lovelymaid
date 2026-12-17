@@ -15,8 +15,12 @@ export const createSubMenuManager = (
 
   const open = () => {
     if (visible.value || !parentEl) return
-    cleanWatchDOM = watchDOM(triggerEl, ({ width }) => {
-      position.value = [width, -5]
+    cleanWatchDOM = watchDOM(triggerEl, () => {
+      const rect = triggerEl.getBoundingClientRect()
+      position.value = [
+        rect.right + document.documentElement.scrollLeft,
+        rect.top + document.documentElement.scrollTop - 5,
+      ]
     })
     visible.value = true
     parentEl.addEventListener('pointerover', onParentOverToChange)

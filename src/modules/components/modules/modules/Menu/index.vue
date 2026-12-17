@@ -110,7 +110,7 @@ defineSlots<{
 </script>
 
 <template>
-  <teleport to="body" :disabled="isSubMenu">
+  <teleport to="body">
     <transition name="lovelymai-fade-leave">
       <ul
         :class="$style.menu"
@@ -147,6 +147,7 @@ defineSlots<{
             :ref="(ins) => (submenuInstances[index] = ins as MenuInstance | null)"
             :visible="submenuManagers[index]?.visible ?? false"
             :position="submenuManagers[index]?.position ?? [0, 0]"
+            :z-index="props.zIndex + 1"
             :options="item.options"
             :on-option-click="props.onOptionClick"
             v-slot="{ item, index }"
