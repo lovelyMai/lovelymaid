@@ -172,6 +172,7 @@ defineSlots<{
   box-shadow: 0 0 10px 0 rgba(0, 0, 0, 0.3);
   overflow-y: auto;
   overscroll-behavior: contain;
+  scrollbar-width: thin;
   user-select: none;
   -webkit-user-select: none;
 }
