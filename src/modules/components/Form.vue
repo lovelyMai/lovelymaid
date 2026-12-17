@@ -19,7 +19,7 @@ export type FormItem = {
   width?: string
   height?: string
   options?: OptionItem[]
-  /** 是否启用选项过滤 (仅 type 为 radio 时有效) */
+  /** 是否启用选项过滤 (仅 type 为 radio 或 checkbox 时有效) */
   filter?: boolean
   /** 格式化 (仅 type 为 date 时有效) */
   format?: (date: DateItem) => string

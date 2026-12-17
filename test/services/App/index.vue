@@ -50,6 +50,7 @@ const formItems = ref<FormItem[]>([
       },
       { id: 2, name: '女孩子' },
     ],
+    filter: true,
   },
   { id: 3, name: '年龄', type: 'number', value: '' },
   {
