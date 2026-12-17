@@ -162,12 +162,15 @@ defineSlots<{
 <style module>
 .menu {
   position: absolute;
+  max-height: 40dvh;
   padding: 4px;
   background-color: var(--lovelymai-color-gray-150);
   border: 1px solid #fff;
   border-radius: 10px;
   outline: 0.5px solid var(--lovelymai-color-gray-250);
   box-shadow: 0 0 10px 0 rgba(0, 0, 0, 0.3);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   user-select: none;
   -webkit-user-select: none;
 }

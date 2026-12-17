@@ -84,6 +84,11 @@ const formItems = ref<FormItem[]>([
 const textareaValue = ref<string>('')
 const files = ref([])
 
+const manyOptions = Array.from({ length: 200 }, (_, i) => ({
+  id: i + 1,
+  name: `选项 ${i + 1}`,
+}))
+
 // 表格
 const columns = ref<ColumnConfig[]>([
   { id: 1, name: '名称', prop: 'name' },
@@ -95,6 +100,12 @@ const rows = ref([
   { id: 2, name: '简历10.pdf', lastOpenDate: '2026/7/2', size: '2 MB' },
   { id: 3, name: '简历3.pdf', lastOpenDate: '2026/7/3', size: '3 MB' },
   { id: 4, name: '简历4.pdf', lastOpenDate: '2026/7/4', size: '4 MB' },
+  { id: 5, name: '简历5.pdf', lastOpenDate: '2026/7/5', size: '5 MB' },
+  { id: 6, name: '简历6.pdf', lastOpenDate: '2026/7/6', size: '6 MB' },
+  { id: 7, name: '简历7.pdf', lastOpenDate: '2026/7/7', size: '7 MB' },
+  { id: 8, name: '简历8.pdf', lastOpenDate: '2026/7/8', size: '8 MB' },
+  { id: 9, name: '简历9.pdf', lastOpenDate: '2026/7/9', size: '9 MB' },
+  { id: 10, name: '简历10.pdf', lastOpenDate: '2026/7/10', size: '10 MB' },
 ])
 const activeIds = ref<Set<number>>(new Set())
 const sortConfig = ref<SortConfig>({ id: 1, order: 'asc' })
@@ -138,7 +149,7 @@ const inputValue = ref<string>('')
     >
       <div style="height: 50px">111</div>
     </TextArea>
-    <Select :options="formItems" style="width: 60px; height: 30px; font-size: 20px"></Select>
+    <Select :options="manyOptions" style="width: 60px; height: 30px; font-size: 20px"></Select>
   </Card>
   <Table
     class="Table"
