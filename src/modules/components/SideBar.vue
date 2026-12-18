@@ -12,6 +12,10 @@ import Loading from './modules/Loading'
 interface Props {
   /** 是否显示 */
   visible?: boolean
+  /** 侧边栏方向 */
+  type?: 'left' | 'right'
+  /** 收起时按钮距离屏幕边缘距离 */
+  buttonDistance?: string
   /** 按钮点击事件 */
   onButtonClick?: (newIsOpen: boolean) => void
   /** 加载状态 */
@@ -19,6 +23,8 @@ interface Props {
 }
 const props = withDefaults(defineProps<Props>(), {
   visible: true,
+  type: 'left',
+  buttonDistance: '20px',
 })
 /** 是否展开 */
 const isOpen = defineModel<boolean>('open', { required: true })
@@ -28,16 +34,19 @@ const sidebarRef = ref<HTMLElement | null>(null)
 const style = reactive({
   sidebar: {
     get translateX() {
-      return isOpen.value ? '0' : `${-transformDistance.value}px`
+      if (isOpen.value) return '0'
+      return `${props.type === 'right' ? transformDistance.value : -transformDistance.value}px`
     },
     scale: props.visible ? '1' : '0',
     transition: 'none',
   },
   button: {
     get translateX() {
-      return isOpen.value
-        ? '0'
-        : `${transformDistance.value - (sidebarRef.value?.offsetWidth ?? 0) + 55}px`
+      if (isOpen.value) return '0'
+      if (props.type === 'right') {
+        return `calc(-${sidebarRef.value?.offsetWidth ?? 0}px - ${props.buttonDistance})`
+      }
+      return `calc(${10 + 10}px + ${props.buttonDistance} + 35px)`
     },
   },
 })
@@ -57,7 +66,11 @@ const transformDistance = ref<number>(0)
 let cleanup: () => void
 const calculateTransform = () => {
   if (!sidebarRef.value) return
-  transformDistance.value = getLayoutLeft(sidebarRef.value) + sidebarRef.value.offsetWidth + 10
+  const left = getLayoutLeft(sidebarRef.value)
+  transformDistance.value =
+    props.type === 'right'
+      ? window.innerWidth - left + 10
+      : left + sidebarRef.value.offsetWidth + 10
 }
 const debounceCalculateTransform = debounce(calculateTransform, 100)
 onMounted(() => {
@@ -75,6 +88,11 @@ onUnmounted(() => {
   cleanup()
   window.removeEventListener('resize', debounceCalculateTransform)
 })
+
+watch(
+  () => props.type,
+  () => calculateTransform(),
+)
 
 // 切换 visilble
 let timer: ReturnType<typeof setTimeout> | undefined
@@ -116,7 +134,10 @@ defineSlots<{
         :title="isOpen ? '收起侧边栏' : '打开侧边栏'"
         @click.stop="() => clickButton()"
       >
-        <span class="lovelymai lovely-left-sidebar"></span>
+        <span
+          class="lovelymai"
+          :class="props.type === 'right' ? 'lovely-right-sidebar' : 'lovely-left-sidebar'"
+        ></span>
       </div>
     </div>
     <div :class="$style.mask">
@@ -190,7 +211,8 @@ defineSlots<{
 }
 </style>
 <style scoped>
-.lovely-left-sidebar {
+.lovely-left-sidebar,
+.lovely-right-sidebar {
   font-size: 20px;
   color: var(--lovelymai-color-gray-500);
 }
