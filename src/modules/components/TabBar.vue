@@ -7,27 +7,17 @@ import { watchDOM } from './utils/dom'
 import { clearTimer, throttle } from './utils/function'
 import { getLayoutLeft } from './utils/layout-offset'
 
-import Button from './modules/Button'
 import Card from './modules/Card'
-import Input from './modules/Input.vue'
 
 interface Props {
   /** 标签 */
   tabs: Item[]
-  /** 是否启用搜索按钮 */
-  showSearch?: boolean
-  /** 输入框提示词 */
-  placeholder?: string
   /** 激活项安全点击事件 */
   onActiveTabSafeClick?: (index: number) => void
-  /** 搜索事件 */
-  onSearch?: () => void
 }
 const props = defineProps<Props>()
 /** 激活项 id */
 const activeId = defineModel<string | number>('active-id', { required: true })
-/** 搜索值（仅 showSearch 为 true 时有效） */
-const inputValue = defineModel<string>('value', { default: '' })
 
 // 初始化
 const tabbarRef = ref<HTMLElement | null>(null)
@@ -52,9 +42,6 @@ const style = reactive({
     transition: 'background .1s',
     center: 0,
   },
-  search: {
-    width: 0,
-  },
   contentTop: {
     clipLeft: 0,
     clipRight: 0,
@@ -75,11 +62,8 @@ let backgroundTimer: ReturnType<typeof setTimeout> | undefined
 onMounted(() => {
   if (!tabbarRef.value) return
   cleanup = watchDOM(tabbarRef.value, () => {
-    style.bar.width = props.showSearch
-      ? tabbarRef.value!.offsetWidth - style.bar.height - 5
-      : tabbarRef.value!.offsetWidth
+    style.bar.width = tabbarRef.value!.offsetWidth
     style.bar.height = tabbarRef.value!.offsetHeight
-    style.search.width = tabbarRef.value!.offsetWidth - style.bar.height * 0.8 - 5
     style.bar['border-radius'] = style.bar.height / 2
     style.slide.width = (style.bar.width - 6) / props.tabs.length
     style.contentTop.clipLeft = activeIndex.value * style.slide.width
@@ -212,10 +196,6 @@ const startSlide = (e: PointerEvent) => {
 }
 const moveSlide = throttle((e: PointerEvent) => {
   moved = true
-  if (searchIsActive.value) {
-    searchIsActive.value = false
-    return
-  }
   cancelAnimationFrame(calcPosFrame!)
   calcPosFrame = undefined
   const targetLeft = getTargetLeft(e)
@@ -237,21 +217,16 @@ const stopSlide = (e: PointerEvent) => {
     clearTimer(backgroundTimer)
   }
   resetHighlight()
-  if (searchIsActive.value) {
-    searchIsActive.value = false
-    runStopAnimation(activeIndex.value)
-  } else {
-    if (!contentRef.value) return
-    const clickX = e.pageX - getLayoutLeft(contentRef.value)
-    const index = Math.floor(clickX / style.slide.width)
-    const oldActiveIndex = activeIndex.value
-    const newActiveIndex = clamp(index, 0, props.tabs.length - 1)
-    activeIndex.value = newActiveIndex
-    if (oldActiveIndex === newActiveIndex) {
-      runStopAnimation(newActiveIndex)
-      if (!moved) {
-        props.onActiveTabSafeClick?.(newActiveIndex)
-      }
+  if (!contentRef.value) return
+  const clickX = e.pageX - getLayoutLeft(contentRef.value)
+  const index = Math.floor(clickX / style.slide.width)
+  const oldActiveIndex = activeIndex.value
+  const newActiveIndex = clamp(index, 0, props.tabs.length - 1)
+  activeIndex.value = newActiveIndex
+  if (oldActiveIndex === newActiveIndex) {
+    runStopAnimation(newActiveIndex)
+    if (!moved) {
+      props.onActiveTabSafeClick?.(newActiveIndex)
     }
   }
   moved = false
@@ -269,21 +244,6 @@ watch(
   },
 )
 
-// 模式切换
-const searchIsActive = ref<boolean>(false)
-const searchIsShow = ref<boolean>(false)
-const clickSearch = () => {
-  searchIsActive.value = true
-  style.slide.translateX = 0
-}
-watch(searchIsActive, (newValue) => {
-  if (newValue) {
-    setTimeout(() => (searchIsShow.value = true), 100)
-  } else {
-    setTimeout(() => (searchIsShow.value = false), 200)
-  }
-})
-
 // 暴露插槽
 defineSlots<{
   default: (props: { tab: Item; index: number }) => void
@@ -291,87 +251,38 @@ defineSlots<{
 </script>
 
 <template>
-  <div :class="$style.tabbar" ref="tabbarRef">
-    <Card :class="[$style.bar, { [$style.active]: !searchIsActive }]">
-      <ul :class="$style.content" ref="contentRef" @pointerdown.prevent="startSlide">
-        <li :class="[$style.tab, $style.small]" v-show="searchIsActive">
-          <slot :tab="props.tabs[activeIndex]" :index="activeIndex"></slot>
-        </li>
-        <li :class="$style.tab" v-for="(tab, index) in props.tabs" :key="index">
+  <Card
+    :class="$style.tabbar"
+    :ref="(el) => (tabbarRef = (el as InstanceType<typeof Card> | null)?.$el ?? null)"
+  >
+    <ul :class="$style.content" ref="contentRef" @pointerdown.prevent="startSlide">
+      <li :class="$style.tab" v-for="(tab, index) in props.tabs" :key="index">
+        <slot :tab="tab" :index="index"></slot>
+      </li>
+      <div :class="$style.slide" ref="slideRef" v-show="activeIndex !== -1"></div>
+      <ul :class="[$style.content, $style.top]">
+        <li :class="[$style.tab, $style.top]" v-for="(tab, index) in props.tabs" :key="index">
           <slot :tab="tab" :index="index"></slot>
         </li>
-        <div
-          :class="$style.slide"
-          ref="slideRef"
-          v-show="activeIndex !== -1 && !searchIsActive"
-        ></div>
-        <ul :class="[$style.content, $style.top]" v-show="!searchIsActive">
-          <li :class="[$style.tab, $style.top]" v-for="(tab, index) in props.tabs" :key="index">
-            <slot :tab="tab" :index="index"></slot>
-          </li>
-        </ul>
       </ul>
-    </Card>
-    <div :class="[$style.search, { [$style.active]: searchIsActive }]" v-if="props.showSearch">
-      <Button :class="$style.button" v-show="!searchIsShow" type="glass" :on-click="clickSearch">
-        <span class="lovelymai lovely-search button"></span>
-      </Button>
-      <Input
-        :class="$style.input"
-        v-show="searchIsShow"
-        type="text"
-        v-model:value="inputValue"
-        :placeholder="props.placeholder"
-        enterkeyhint="search"
-        :on-enter="props.onSearch"
-      >
-        <span class="lovelymai lovely-search input"></span>
-      </Input>
-    </div>
-  </div>
+    </ul>
+  </Card>
 </template>
 
 <style module>
 .tabbar {
-  display: flex;
-  gap: 5px;
+  width: calc(var(--bar-width) * 1px);
   height: 50px;
-  user-select: none;
-  -webkit-user-select: none;
-  --top-color: var(--lovelymai-color-blue-300);
-}
-
-.bar {
-  width: calc(var(--bar-height) * 0.8px);
-  height: 80%;
   padding: 2px;
   background-color: var(--bar-background-color) !important;
   border-radius: calc(var(--bar-border-radius) * 1px);
   cursor: pointer;
-  overflow: hidden;
-  transition: var(--bar-transition);
-}
-
-.bar.active {
-  width: calc(var(--bar-width) * 1px);
-  height: 100%;
   overflow: visible;
-  transform: scale(var(--bar-scale));
-}
-
-.bar:not(.active):active {
-  transform: scale(1.2);
-}
-
-.search {
-  width: calc(var(--bar-height) * 1px);
-  height: 100%;
   transition: var(--bar-transition);
-}
-
-.search.active {
-  width: calc(var(--search-width) * 1px);
-  height: 80%;
+  transform: scale(var(--bar-scale));
+  user-select: none;
+  -webkit-user-select: none;
+  --top-color: var(--lovelymai-color-blue-300);
 }
 
 .content {
@@ -407,28 +318,8 @@ defineSlots<{
   height: 100%;
 }
 
-.tab.small {
-  flex-shrink: 1;
-  height: 100%;
-  aspect-ratio: 1 /1;
-}
-
-.tab.small :not(:nth-child(1)) {
-  display: none;
-}
-
 .tab.top {
   color: var(--top-color);
-}
-
-.search .button {
-  width: 100%;
-  height: 100%;
-}
-
-.search .input {
-  height: 100%;
-  font-size: 18px;
 }
 
 .slide {
