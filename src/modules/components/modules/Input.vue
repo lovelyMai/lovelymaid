@@ -91,13 +91,16 @@ const compositionstart = () => {
 }
 
 // 菜单
-const menuRef = ref<HTMLElement | null>(null)
+const menuInstance = ref<MenuInstance | null>(null)
+const menuRef = computed(() => menuInstance.value?.root ?? null)
 const menuManager = ref<WindowManager | null>(null)
 let isSelecting: boolean = false
 let isFocused: boolean = false
 onMounted(() => {
   if (!inputRef.value || props.type !== 'radio') return
-  menuManager.value = createWindowManager(inputRef.value, menuRef)
+  menuManager.value = createWindowManager(inputRef.value, menuRef, 'fixed', 'down', {
+    isInside: (target) => menuInstance.value?.roots.some((root) => root.contains(target)) ?? false,
+  })
   inputRef.value.addEventListener('focus', () => {
     isFocused = true
   })
@@ -289,7 +292,7 @@ defineSlots<{
       ></span>
     </div>
     <Menu
-      :ref="(ins) => (menuRef = (ins as MenuInstance | null)?.root ?? null)"
+      :ref="(ins) => (menuInstance = ins as MenuInstance | null)"
       v-if="props.type === 'radio'"
       :visible="menuManager?.visible ?? false"
       :position="menuManager?.position ?? [0, 0]"

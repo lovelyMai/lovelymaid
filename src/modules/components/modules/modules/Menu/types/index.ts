@@ -17,5 +17,6 @@ export interface Props {
 
 export type MenuInstance = {
   root: HTMLElement | null
+  roots: HTMLElement[]
   props: Props
 }

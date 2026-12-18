@@ -100,6 +100,13 @@ defineExpose<MenuInstance>({
   get root() {
     return menuRef.value
   },
+  get roots() {
+    const roots: HTMLElement[] = menuRef.value ? [menuRef.value] : []
+    Object.values(submenuInstances.value).forEach((instance) => {
+      if (instance) roots.push(...instance.roots)
+    })
+    return roots
+  },
   props,
 })
 

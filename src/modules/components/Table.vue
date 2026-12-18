@@ -81,11 +81,14 @@ const getBorderRadius = (index: number): string => {
 
 // 启用/关闭排序
 const headerRef = ref<HTMLElement | null>(null)
-const menuRef = ref<HTMLElement | null>(null)
+const menuInstance = ref<MenuInstance | null>(null)
+const menuRef = computed(() => menuInstance.value?.root ?? null)
 const menuManager = ref<WindowManager | null>(null)
 onMounted(() => {
   if (!headerRef.value) return
-  menuManager.value = createWindowManager(headerRef.value, menuRef, 'flex', 'contextmenu')
+  menuManager.value = createWindowManager(headerRef.value, menuRef, 'flex', 'contextmenu', {
+    isInside: (target) => menuInstance.value?.roots.some((root) => root.contains(target)) ?? false,
+  })
 })
 onUnmounted(() => {
   menuManager.value?.cleanup()
@@ -118,7 +121,7 @@ defineSlots<{
         ></span>
       </li>
       <Menu
-        :ref="(ins) => (menuRef = (ins as MenuInstance | null)?.root ?? null)"
+        :ref="(ins) => (menuInstance = ins as MenuInstance | null)"
         :visible="menuManager?.visible ?? false"
         :position="menuManager?.position ?? [0, 0]"
         :z-index="props.zIndex"

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 
 import type { OptionItem } from './types/item'
 import { createWindowManager, type WindowManager } from '@/modules/components/utils/window'
@@ -18,11 +18,14 @@ const props = defineProps<Props>()
 
 // 菜单
 const selectRef = ref<HTMLElement | null>(null)
-const menuRef = ref<HTMLElement | null>(null)
+const menuInstance = ref<MenuInstance | null>(null)
+const menuRef = computed(() => menuInstance.value?.root ?? null)
 const menuManager = ref<WindowManager | null>(null)
 onMounted(() => {
   if (!selectRef.value) return
-  menuManager.value = createWindowManager(selectRef.value, menuRef)
+  menuManager.value = createWindowManager(selectRef.value, menuRef, 'fixed', 'down', {
+    isInside: (target) => menuInstance.value?.roots.some((root) => root.contains(target)) ?? false,
+  })
 })
 onUnmounted(() => {
   menuManager.value?.cleanup()
@@ -45,7 +48,7 @@ defineSlots<{
       <div :class="['lovelymai', 'lovely-ellipsis', $style.ellipsis]"></div>
     </slot>
     <Menu
-      :ref="(ins) => (menuRef = (ins as MenuInstance | null)?.root ?? null)"
+      :ref="(ins) => (menuInstance = ins as MenuInstance | null)"
       :visible="menuManager?.visible ?? false"
       :position="menuManager?.position ?? [0, 0]"
       :z-index="props.zIndex"

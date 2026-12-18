@@ -88,11 +88,14 @@ const compositionstart = () => {
 }
 
 // 菜单
-const menuRef = ref<HTMLElement | null>(null)
+const menuInstance = ref<MenuInstance | null>(null)
+const menuRef = computed(() => menuInstance.value?.root ?? null)
 const menuManager = ref<WindowManager | null>(null)
 onMounted(() => {
   if (!inputRef.value) return
-  menuManager.value = createWindowManager(inputRef.value, menuRef)
+  menuManager.value = createWindowManager(inputRef.value, menuRef, 'fixed', 'down', {
+    isInside: (target) => menuInstance.value?.roots.some((root) => root.contains(target)) ?? false,
+  })
 })
 onUnmounted(() => {
   menuManager.value?.cleanup()
@@ -214,7 +217,7 @@ defineSlots<{
       ></span>
     </div>
     <Menu
-      :ref="(ins) => (menuRef = (ins as MenuInstance | null)?.root ?? null)"
+      :ref="(ins) => (menuInstance = ins as MenuInstance | null)"
       :visible="menuManager?.visible ?? false"
       :position="menuManager?.position ?? [0, 0]"
       :options="showingOptions"

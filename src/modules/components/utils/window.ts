@@ -30,11 +30,16 @@ const getScrollableParents = (el: HTMLElement): (HTMLElement | Document)[] => {
   return parents
 }
 
+export type WindowOptions = {
+  isInside?: (target: Node) => boolean
+}
+
 export const createWindowManager = (
   triggerEl: HTMLElement,
   windowRef: Ref<HTMLElement | null>,
   type: 'fixed' | 'flex' = 'fixed',
   method: 'down' | 'contextmenu' = 'down',
+  options?: WindowOptions,
 ): WindowManager => {
   const visible = ref<boolean>(false)
   const position = ref<[number, number]>([0, 0])
@@ -133,7 +138,9 @@ export const createWindowManager = (
     document.removeEventListener('click', onDocClick, true)
   }
   const onDocClick = (e: PointerEvent) => {
-    if (windowRef.value?.contains(e.target as HTMLElement)) return
+    const target = e.target as Node
+    if (windowRef.value?.contains(target)) return
+    if (options?.isInside?.(target)) return
     e.stopPropagation()
     e.preventDefault()
     close()
