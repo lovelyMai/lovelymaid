@@ -61,9 +61,9 @@ let calcPosFrame: number | undefined
 let backgroundTimer: ReturnType<typeof setTimeout> | undefined
 onMounted(() => {
   if (!tabbarRef.value) return
-  cleanup = watchDOM(tabbarRef.value, () => {
-    style.bar.width = tabbarRef.value!.offsetWidth
-    style.bar.height = tabbarRef.value!.offsetHeight
+  cleanup = watchDOM(tabbarRef.value, ({ width, height }) => {
+    style.bar.width = width
+    style.bar.height = height
     style.bar['border-radius'] = style.bar.height / 2
     style.slide.width = (style.bar.width - 6) / props.tabs.length
     style.contentTop.clipLeft = activeIndex.value * style.slide.width
@@ -271,7 +271,6 @@ defineSlots<{
 
 <style module>
 .tabbar {
-  width: calc(var(--bar-width) * 1px);
   height: 50px;
   padding: 2px;
   background-color: var(--bar-background-color) !important;
